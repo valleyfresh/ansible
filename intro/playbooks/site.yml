@@ -1,0 +1,4 @@
+---
+# Orchestrates the whole run by statically importing other plays
+- import_playbook: web.yml
+- import_playbook: utils.yml

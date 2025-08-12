@@ -1,0 +1,19 @@
+name: ansible-intro
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  # Useful CLIs/libs you’ll likely use around Ansible
+  - openssh
+  - git
+  - curl
+  - jq
+  # Linters
+  - yamllint
+  - pip:
+      - ansible
+      - ansible-lint
+      # Optional, for role testing later (kept lightweight)
+      - molecule

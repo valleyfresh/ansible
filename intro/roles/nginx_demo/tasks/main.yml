@@ -1,0 +1,14 @@
+---
+- import_tasks: install.yml
+  tags: [nginx, install]
+
+# Choose runtime mode at execution time
+- name: Use systemd path if available
+  include_tasks: systemd.yml
+  when: ansible_service_mgr | default('') == 'systemd'
+  tags: [nginx, run]
+
+- name: Fallback to userspace mode when systemd unavailable
+  include_tasks: userspace.yml
+  when: ansible_service_mgr | default('') != 'systemd'
+  tags: [nginx, run]

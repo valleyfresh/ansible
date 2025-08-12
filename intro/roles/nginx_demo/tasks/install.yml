@@ -1,0 +1,10 @@
+---
+- name: Update apt cache (once/day)
+  ansible.builtin.apt:
+    update_cache: yes
+    cache_valid_time: 86400
+
+- name: Install nginx package
+  ansible.builtin.apt:
+    name: nginx
+    state: present

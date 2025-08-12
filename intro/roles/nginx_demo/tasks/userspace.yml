@@ -1,0 +1,47 @@
+---
+- name: Create user-space dirs
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+    owner: "{{ ansible_user_id }}"
+  loop:
+    - "{{ wsl_user_nginx_dir }}"
+    - "{{ wsl_user_nginx_dir }}/logs"
+    - "{{ wsl_user_nginx_dir }}/html"
+  become: false
+
+- name: Write demo page (userspace)
+  ansible.builtin.copy:
+    dest: "{{ wsl_user_nginx_dir }}/html/index.html"
+    content: |
+      <html>
+        <head><title>{{ demo_page_title }} (User-space)</title></head>
+        <body style="font-family: sans-serif">
+          <h1>{{ demo_page_title }} (User-space)</h1>
+          <p>Managed by Ansible at {{ ansible_date_time.iso8601 }}.</p>
+          <p>No systemd detected. Serving on port {{ wsl_user_nginx_port }}.</p>
+        </body>
+      </html>
+    mode: "0644"
+  become: false
+
+- name: Render nginx.conf for userspace
+  ansible.builtin.template:
+    src: nginx-user.conf.j2
+    dest: "{{ wsl_user_nginx_dir }}/nginx.conf"
+    mode: "0644"
+  become: false
+
+- name: Stop any existing userspace nginx
+  ansible.builtin.shell: |
+    pgrep -f "{{ wsl_user_nginx_dir }}/nginx.conf" | xargs -r kill -TERM
+  changed_when: false
+  become: false
+
+- name: Start userspace nginx (foreground detached by WSL shell)
+  ansible.builtin.shell: |
+    nginx -c "{{ wsl_user_nginx_dir }}/nginx.conf"
+  args:
+    chdir: "{{ wsl_user_nginx_dir }}"
+  become: false

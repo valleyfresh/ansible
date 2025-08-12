@@ -1,0 +1,27 @@
+# Minimal user-space Nginx config for WSL (no systemd required)
+worker_processes  1;
+
+events { worker_connections  1024; }
+
+http {
+  include       mime.types;
+  default_type  application/octet-stream;
+  sendfile      on;
+
+  access_log {{ wsl_user_nginx_dir }}/logs/access.log;
+  error_log  {{ wsl_user_nginx_dir }}/logs/error.log;
+
+  server {
+    listen {{ wsl_user_nginx_port }};
+    server_name localhost;
+
+    root {{ wsl_user_nginx_dir }}/html;
+    index index.html;
+
+    location / {
+      try_files $uri $uri/ =404;
+    }
+  }
+}
+
+pid {{ wsl_user_nginx_dir }}/nginx.pid;

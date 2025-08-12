@@ -1,0 +1,10 @@
+---
+- name: Utilities (example placeholder)
+  hosts: local
+  gather_facts: no
+  tasks:
+    - name: Show environment summary
+      ansible.builtin.debug:
+        msg:
+          - "User: {{ ansible_user_id | default('unknown') }}"
+          - "Home: {{ ansible_env.HOME | default('~') }}"

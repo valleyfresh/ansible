@@ -1,0 +1,21 @@
+---
+- name: Drop demo index (systemd)
+  ansible.builtin.copy:
+    dest: /var/www/html/index.html
+    content: |
+      <html>
+        <head><title>{{ demo_page_title }}</title></head>
+        <body style="font-family: sans-serif">
+          <h1>{{ demo_page_title }}</h1>
+          <p>Managed by Ansible at {{ ansible_date_time.iso8601 }}.</p>
+          <p>Service manager: {{ ansible_service_mgr }}</p>
+        </body>
+      </html>
+    mode: "0644"
+  notify: reload nginx
+
+- name: Ensure nginx running and enabled (systemd)
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
